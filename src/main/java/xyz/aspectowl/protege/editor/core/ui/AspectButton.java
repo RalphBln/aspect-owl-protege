@@ -1,37 +1,45 @@
 package xyz.aspectowl.protege.editor.core.ui;
 
 import com.google.common.html.HtmlEscapers;
-import org.checkerframework.checker.units.qual.A;
+import org.protege.editor.owl.OWLEditorKit;
+import org.protege.editor.owl.ui.UIHelper;
+import xyz.aspectowl.owlapi.model.impl.AspectOWLAxiomInstance;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
+import xyz.aspectowl.protege.views.AspectAssertionPanel;
+import javax.swing.*;
 import xyz.aspectowl.owlapi.model.OWLAspectManager;
 import org.protege.editor.core.ui.list.MListButton;
-import org.protege.editor.owl.ui.renderer.OWLRendererPreferences;
+
 import org.semanticweb.owlapi.model.OWLAxiom;
 import org.semanticweb.owlapi.model.OWLOntology;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
-import java.awt.image.BufferedImage;
-import java.awt.image.BufferedImageOp;
-import java.io.IOException;
 
 public class AspectButton extends MListButton {
 
     private static final Color ROLL_OVER_COLOR = new Color(0, 0, 0);
 
-    private static final String ASPECT_STRING = "⬇";
+    private static final Image ICON = new ImageIcon(AspectButton.class.getResource("/aspectButton.png")).getImage();
+    private final OWLAxiom axiom;
+    private final OWLOntology ontology;
+    private final OWLAspectManager aspectManager;
 
-    private static BufferedImage img = null;
-    static {
-        try {
-            img = ImageIO.read(AspectButton.class.getResourceAsStream("/aspectButton.png"));
-        } catch (IOException e) {
-        }
+    public static AspectButton create(OWLEditorKit kit, OWLOntology source, OWLAxiom axiom) {
+        var ontology = source == null ? kit.getModelManager().getActiveOntology() : source;
+        var manager = AspectOWLEditorKit.getAspectManager(kit);
+        var button = new AspectButton(axiom, ontology, manager);
+        button.setActionListener(event -> {
+            var panel = new AspectAssertionPanel(kit);
+            try {
+                panel.setAxiom(new AspectOWLAxiomInstance(axiom, ontology, manager));
+                new UIHelper(kit).showDialog("Aspects for " + axiom.getAxiomType() + " axiom",
+                        panel, JOptionPane.DEFAULT_OPTION);
+            } finally {
+                panel.dispose();
+            }
+        });
+        return button;
     }
-
-    private OWLAxiom axiom;
-    private OWLOntology ontology;
-
-    private OWLAspectManager aspectManager;
 
     public AspectButton(OWLAxiom axiom, OWLOntology ontology, OWLAspectManager aspectManager) {
         super("Aspects", ROLL_OVER_COLOR, null);
@@ -49,27 +57,24 @@ public class AspectButton extends MListButton {
             return super.getBackground();
         }
     }
+    void paint(Graphics2D graphics, boolean hover) {
+        var g = (Graphics2D) graphics.create();
+        try {
+            var area = getBounds();
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setColor(hover ? getRollOverColor() : getBackground());
+            g.fillOval(area.x, area.y, area.width, area.height);
+            paintButtonContent(g);
+        } finally {
+            g.dispose();
+        }
+    }
+
     @Override
     public void paintButtonContent(Graphics2D g) {
 
-        int w = getBounds().width;
-        int h = getBounds().height;
-        int x = getBounds().x;
-        int y = getBounds().y;
-
-        Font font = g.getFont().deriveFont(Font.BOLD, OWLRendererPreferences.getInstance().getFontSize());
-        g.setFont(font);
-        FontMetrics fontMetrics = g.getFontMetrics(font);
-        final Rectangle stringBounds = fontMetrics.getStringBounds(ASPECT_STRING, g).getBounds();
-        int baseline = fontMetrics.getLeading() + fontMetrics.getAscent();
-
-        // thought about having different font colors for asserted and inferred axioms, but
-        // Protege's built-in buttons do not have that, so I won't add it
-//        g.setColor(ontology == null ? Color.RED : g.getColor());
-
-//        g.drawString(ASPECT_STRING, x + w / 2 - stringBounds.width / 2, y + (h - stringBounds.height) / 2 + baseline );
-        g.drawImage(img, null, x, y);
-
+        var bounds = getBounds();
+        g.drawImage(ICON, bounds.x, bounds.y, bounds.width, bounds.height, null);
     }
 
     @Override

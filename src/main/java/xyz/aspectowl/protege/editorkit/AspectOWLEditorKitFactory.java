@@ -1,16 +1,13 @@
 package xyz.aspectowl.protege.editorkit;
 
-import org.protege.editor.core.editorkit.EditorKit;
 import org.protege.editor.owl.OWLEditorKitFactory;
 
 import java.net.URI;
+import java.util.Locale;
 
-/**
- * Created by ralph on 22.05.17.
- */
-public class AspectOWLEditorKitFactory extends OWLEditorKitFactory {
-
-    public static final String ID = "xyz.aspectowl.editorkit.protege.AspectOWLEditorKitFactory";
+public final class AspectOWLEditorKitFactory extends OWLEditorKitFactory {
+    // Eclipse extension IDs are qualified by the contributing bundle's symbolic name.
+    public static final String ID = "xyz.aspectowl.aspectowl-protege-plugin.AspectOWLEditorKitFactory";
 
     @Override
     public String getId() {
@@ -18,12 +15,13 @@ public class AspectOWLEditorKitFactory extends OWLEditorKitFactory {
     }
 
     @Override
-    public EditorKit createEditorKit() {
+    public AspectOWLEditorKit createEditorKit() {
         return new AspectOWLEditorKit(this);
     }
 
     @Override
     public boolean canLoad(URI uri) {
-        return super.canLoad(uri) || uri.toString().endsWith(".aofn");
+        String path = uri.getPath();
+        return super.canLoad(uri) || path != null && path.toLowerCase(Locale.ROOT).endsWith(".aofn");
     }
 }

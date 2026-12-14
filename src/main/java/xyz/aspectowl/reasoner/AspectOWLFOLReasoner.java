@@ -23,7 +23,7 @@ import org.semanticweb.owlapi.util.CollectionFactory;
 import org.semanticweb.owlapi.util.Version;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.owlapi.model.OWLAspectManager;
 import xyz.aspectowl.tptp.reasoner.InconsistentOntologyException;
 import xyz.aspectowl.tptp.reasoner.VampireTptpFolReasoner;
 
@@ -107,8 +107,7 @@ public class AspectOWLFOLReasoner extends OWLReasonerBase {
         // TODO get binary location from prefs
         folReasoner = new VampireTptpFolReasoner("/Users/ralph/Diss/development/fol-theorem-provers/vampire-build/bin/vampire_rel_master_6344");
 
-        // TODO find a way to get the AspectOWLManager without relying on protege-related code
-        folTranslator = new ConcreteAspectOWL2TPTPObjectRenderer(AspectOWLEditorKitHook.getAspectManager(rootOntology.getOWLOntologyManager()), rootOntology, new PrintWriter(new PrintStream(OutputStream.nullOutputStream())), Imports.INCLUDED);
+        folTranslator = new ConcreteAspectOWL2TPTPObjectRenderer(new OWLAspectManager(), rootOntology, new PrintWriter(new PrintStream(OutputStream.nullOutputStream())), Imports.INCLUDED);
         folTranslator.setHumanReadableTptpNames(true);
 
         flush();

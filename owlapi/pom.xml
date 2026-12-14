@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>xyz.aspectowl</groupId>
+        <artifactId>aspectowl-parent</artifactId>
+        <version>5.6.9</version>
+    </parent>
+    <artifactId>aspectowl-owlapi</artifactId>
+    <name>AspectOWL OWL API extensions</name>
+    <dependencies>
+        <dependency>
+            <groupId>net.sourceforge.owlapi</groupId>
+            <artifactId>owlapi-distribution</artifactId>
+            <version>${owlapi.version}</version>
+        </dependency>
+    </dependencies>
+    <build>
+        <testResources>
+            <testResource><directory>../src/test/resources/syntax</directory></testResource>
+        </testResources>
+        <plugins>
+            <!-- Keep the original grammar and syntax sources in place. The two
+                 Protege-specific legacy helpers stay in the plugin. -->
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>net.java.dev.javacc</groupId>
+                        <artifactId>javacc</artifactId>
+                        <version>7.0.13</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <property name="original" location="../src/main/java/xyz/aspectowl"/>
+                                <property name="syntax" location="${project.build.directory}/generated-sources/syntax/xyz/aspectowl"/>
+                                <copy todir="${syntax}">
+                                    <fileset dir="${original}" includes="parser/*.java,renderer/*.java,rdf/AspectOWLTrigDocumentFormat.java"
+                                             excludes="parser/AspectOWLOntologyPreSaveChecker.java,parser/AspectOWLPreprocessingDocumentSource.java"/>
+                                </copy>
+                                <!-- The parser wrapper catches the classic TokenMgrError as well.
+                                     Use only that support class from the classic generator. -->
+                                <mkdir dir="${project.build.directory}/classic"/>
+                                <java classname="javacc" classpathref="maven.plugin.classpath" fork="true" failonerror="true">
+                                    <arg value="-JAVA_TEMPLATE_TYPE=classic"/>
+                                    <arg value="-OUTPUT_DIRECTORY=${project.build.directory}/classic"/>
+                                    <arg value="${original}/parser/AspectOWLFunctionalSyntaxParser.jj"/>
+                                </java>
+                                <copy file="${project.build.directory}/classic/TokenMgrError.java" todir="${syntax}/parser"/>
+                                <java classname="javacc" classpathref="maven.plugin.classpath" fork="true" failonerror="true">
+                                    <arg value="-OUTPUT_DIRECTORY=${syntax}/parser"/>
+                                    <arg value="${original}/parser/AspectOWLFunctionalSyntaxParser.jj"/>
+                                </java>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals><goal>add-source</goal></goals>
+                        <configuration>
+                            <sources><source>${project.build.directory}/generated-sources/syntax</source></sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
