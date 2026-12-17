@@ -14,7 +14,9 @@ The project builds two artifacts with JDK 25 and Maven. Run `mvn clean verify` f
 3. Click the stacked layers beside an axiom. Use **+** to add a class expression, the edit control to change it, or **×** to delete it. Each assertion has its own layers button for nested aspects. Editing an aspect preserves its descendants. Deleting it also removes its descendants.
 4. Save in **OWL Functional Syntax with Aspect-Oriented Extensions** (`.aofn`) to preserve the nested assertions.
 
-To try the editor, open `src/test/resources/syntax/deeply-nested.aofn` and select **Entities → Classes → A → B**. The **SubClass Of** row for **A** has six levels of aspects.
+To try the editor, open `src/test/resources/syntax/deeply-nested.aofn` and select **Entities → Classes → A → B**. The **SubClass Of** row for **A** has six levels of aspects. Turquoise icons mark classes used as advice or mentioned in an advice expression in the active ontologies. In this example, **C** through **H** are turquoise, including **E** from `r some E`. **A** and **B** keep their usual color.
+
+Protégé 5.6.6 exposes only a getter for the workspace icon provider. The editor kit installs its provider reflectively on its own workspace. If the JVM blocks that access, the editor logs a warning and keeps the default icons.
 
 ## Use the library independently
 
