@@ -1,7 +1,7 @@
 package xyz.aspectowl.explanation;
 
 import xyz.aspectowl.owlapi.model.OWLAspectManager;
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
 import org.protege.editor.owl.OWLEditorKit;
 import org.protege.editor.owl.model.OWLModelManager;
 import org.protege.editor.owl.ui.explanation.io.InconsistentOntologyPluginInstance;
@@ -27,7 +27,7 @@ public class AspectOWLExplanationPluginImpl implements InconsistentOntologyPlugi
     @Override
     public void setup(OWLEditorKit editorKit) {
         this.editorKit = editorKit;
-        this.aspectManager = AspectOWLEditorKitHook.getAspectManager(editorKit);
+        this.aspectManager = AspectOWLEditorKit.getAspectManager(editorKit);
     }
 
     @Override

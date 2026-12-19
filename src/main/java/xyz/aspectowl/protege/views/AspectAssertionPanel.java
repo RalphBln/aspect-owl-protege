@@ -1,6 +1,7 @@
 package xyz.aspectowl.protege.views;
 
 import xyz.aspectowl.owlapi.model.impl.AspectOWLAxiomInstance;
+import xyz.aspectowl.owlapi.model.OWLAspectAssertionAxiom;
 import org.protege.editor.owl.OWLEditorKit;
 import org.protege.editor.owl.model.OWLEditorKitIRIShortFormProvider;
 import org.protege.editor.owl.model.OWLEditorKitOntologyShortFormProvider;
@@ -49,7 +50,8 @@ public class AspectAssertionPanel extends JComponent {
         OWLEditorKitIRIShortFormProvider iriSfp = new OWLEditorKitIRIShortFormProvider(editorKit, new SimpleIRIShortFormProvider());
         OWLObjectRenderingContext renderingContext = new OWLObjectRenderingContext(sfp, iriSfp, ontologySfp);
         OWLObjectStyledStringRenderer renderer = new OWLObjectStyledStringRenderer(renderingContext);
-        return renderer.getRendering(axiom);
+        return renderer.getRendering(axiom instanceof OWLAspectAssertionAxiom assertion
+                ? assertion.getAspect().asClassExpression() : axiom);
     }
 
 

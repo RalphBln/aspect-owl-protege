@@ -39,11 +39,23 @@
  -->
 
 <plugin>
-    <extension
-            id="AspectOrientedFunctionalSyntaxOWLParserInitializer"
-            name="Aspect-Oriented Functional Syntax OWL Parser Initializer"
-            point="org.protege.editor.core.application.EditorKitHook">
-        <class value="xyz.aspectowl.protege.AspectOWLEditorKitHook"/>
+    <extension id="AspectOWLEditorKitFactory"
+               point="org.protege.editor.core.application.EditorKitFactory">
+        <label value="AspectOWL ontology"/>
+        <class value="xyz.aspectowl.protege.editorkit.AspectOWLEditorKitFactory"/>
+    </extension>
+    <extension id="menu.file.NewAspectOWL"
+               point="org.protege.editor.core.application.EditorKitMenuAction">
+        <name value="New AspectOWL ontology"/>
+        <class value="xyz.aspectowl.protege.editorkit.NewAspectOntologyAction"/>
+        <path value="org.protege.editor.core.application.menu.FileMenu/SlotAA-G"/>
+        <editorKitId value="OWLEditorKit"/>
+    </extension>
+    <extension id="menu.file.OpenAspectOWL"
+               point="org.protege.editor.core.application.EditorKitMenuAction">
+        <name value="Open AspectOWL ontology..."/>
+        <class value="xyz.aspectowl.protege.editorkit.OpenAspectOntologyAction"/>
+        <path value="org.protege.editor.core.application.menu.FileMenu/SlotAA-H"/>
         <editorKitId value="OWLEditorKit"/>
     </extension>
     <extension
@@ -137,16 +149,6 @@
                point="org.protege.editor.owl.inconsistentOntologyExplanation">
         <class value="xyz.aspectowl.explanation.AspectOWLExplanationPluginImpl"/>
         <name value="Identification and deactivation of aspects that cause inconsistency"/>
-    </extension>
-    <!--extension id="AspectOWLEditorPluginFactory"
-               point="org.protege.editor.owl.inconsistentOntologyExplanation">
-        <class value="uk.ac.manchester.cs.owl.explanation.InconsistentOntologyExplanationPluginImpl"/>
-        <name value="Identification and deactivation of aspects that cause inconsistency"/>
-    </extension-->
-    <extension id="AspectOrientedOntologyDevelopmentEditorKitFactory"
-               point="org.protege.editor.core.editorkit.EditorKitFactory">
-        <class value="xyz.aspectowl.protege.editorkit.AspectOWLEditorKitFactory"/>
-        <name value="Factory for the AOOD Protégé editor kit"/>
     </extension>
     <extension id="AspectOWLFunctionalSyntax"
                point="org.protege.editor.core.application.ViewComponent">

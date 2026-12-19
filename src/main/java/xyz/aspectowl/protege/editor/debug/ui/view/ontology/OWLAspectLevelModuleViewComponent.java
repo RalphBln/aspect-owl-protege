@@ -37,7 +37,7 @@ import xyz.aspectowl.owlapi.model.AspectOWLAxiomPointcut;
 import xyz.aspectowl.owlapi.model.AspectOWLPointcut;
 import xyz.aspectowl.owlapi.model.OWLAspectAssertionAxiom;
 import xyz.aspectowl.owlapi.model.OWLAspectManager;
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
 
 /**
  * @author Ralph Schäfermeier
@@ -225,7 +225,7 @@ public class OWLAspectLevelModuleViewComponent extends AbstractActiveOntologyVie
         });
 
     // Construct aspect graph
-    OWLAspectManager am = AspectOWLEditorKitHook.getAspectManager(getOWLEditorKit());
+    OWLAspectManager am = AspectOWLEditorKit.getAspectManager(getOWLEditorKit());
     axioms.forEach(
         axiom -> {
           am.getAspectAssertionAxioms(ontology, axiom)

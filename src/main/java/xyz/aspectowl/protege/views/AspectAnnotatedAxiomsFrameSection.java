@@ -54,7 +54,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import xyz.aspectowl.owlapi.model.OWLAspectManager;
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
 
 
 /**
@@ -76,7 +76,7 @@ public class AspectAnnotatedAxiomsFrameSection extends AbstractOWLFrameSection<S
 	 */
 	public AspectAnnotatedAxiomsFrameSection(OWLEditorKit editorKit, OWLFrame<? extends Set<OWLAxiom>> frame) {
 		super(editorKit, "Axioms with aspects", frame);
-		aspectManager = AspectOWLEditorKitHook.getAspectManager(editorKit);
+		aspectManager = AspectOWLEditorKit.getAspectManager(editorKit);
 	}
 
 	public void setAspectAnnotatedInferredAxioms(OWLOntology aspectAnnotatedInferredAxioms) {

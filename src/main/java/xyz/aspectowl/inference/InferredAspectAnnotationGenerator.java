@@ -38,7 +38,7 @@ package xyz.aspectowl.inference;
 
 import xyz.aspectowl.owlapi.model.OWLAspect;
 import xyz.aspectowl.owlapi.model.OWLAspectManager;
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
 import xyz.aspectowl.util.AnnotatedAxiomsDuplicateFilter;
 import xyz.aspectowl.util.DefaultOWLAxiomVisitorAdapter;
 import org.protege.editor.core.util.ProtegeDirectories;
@@ -114,7 +114,7 @@ public class InferredAspectAnnotationGenerator extends DefaultOWLAxiomVisitorAda
 	 */
 	public InferredAspectAnnotationGenerator(OWLWorkspace workspace) {
 		this.workspace = workspace;
-		am = AspectOWLEditorKitHook.getAspectManager(workspace.getEditorKit());
+		am = AspectOWLEditorKit.getAspectManager(workspace.getEditorKit());
 		cacheDir = new File(ProtegeDirectories.getDataDirectory(), "aspect-cache");
 		cacheDir.mkdirs();
 	}

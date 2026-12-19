@@ -1,6 +1,6 @@
 package xyz.aspectowl.protege.editor.core.ui.view.ontology;
 
-import xyz.aspectowl.protege.AspectOWLEditorKitHook;
+import xyz.aspectowl.protege.editorkit.AspectOWLEditorKit;
 import xyz.aspectowl.renderer.AspectOWLFunctionalSyntaxRenderer;
 import org.protege.editor.owl.ui.view.ontology.AbstractOntologyRenderingViewComponent;
 import org.semanticweb.owlapi.model.OWLOntology;
@@ -13,7 +13,7 @@ public class OWLAspectFunctionalSyntaxRenderingViewComponent extends AbstractOnt
 
 	@Override
     protected void renderOntology(OWLOntology ontology, Writer writer) throws Exception {
-        AspectOWLFunctionalSyntaxRenderer ren = new AspectOWLFunctionalSyntaxRenderer(AspectOWLEditorKitHook.getAspectManager(getOWLEditorKit()));
+        AspectOWLFunctionalSyntaxRenderer ren = new AspectOWLFunctionalSyntaxRenderer(AspectOWLEditorKit.getAspectManager(getOWLEditorKit()));
         ren.render(ontology, writer);
     }
 }
