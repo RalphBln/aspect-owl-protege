@@ -2,7 +2,7 @@
 title: "Pluto"
 comment: "This file contains the Pluto as planet/dwarf planet examples. All FOL formulas are in the tri-guarded fragment."
 inFragment: true
-data:
+formulae:
   - label: "universal context"
     formula: >-
       ![CT]: (
@@ -49,5 +49,22 @@ data:
       ![X, Y, CT, C1, C2, C3, C4]: (
         (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
           dwarfplanet(pluto, C4)
+        )
+      ))
+  - label: "aspect1 - ctx1 connection"
+    formula: >-
+      ![X, Y, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+          aspect1(X, CT) => (hasAspectComponent(C1, X, CT) & ctx1(C1, CT))
+        )
+      ))
+  - label: "y1930 is a point in time"
+    formula: "![C]: (year(pluto, C))"
+conjectures:
+  - label: "Pluto is a planet in 1930"
+    formula: >-
+      ![X, Y, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+          hasAspectComponent(X,year1930, CT) & planet(pluto, X)
         )
       ))

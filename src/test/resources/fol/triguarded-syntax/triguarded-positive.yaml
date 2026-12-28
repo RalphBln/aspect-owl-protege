@@ -2,7 +2,7 @@
 title: "Positive"
 comment: "This file contains FOL formulas that are in the tri-guarded fragment."
 inFragment: true
-data:
+formulae:
   - label: "Existential quantification over atom"
     formula: "?[X,Y,Z,V,W]: (w(X,Y,Z,a,b,c,V,W))"
   - label: "Guarded, three variables"

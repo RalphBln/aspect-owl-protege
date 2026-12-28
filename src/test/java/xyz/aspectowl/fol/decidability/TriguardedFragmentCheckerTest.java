@@ -2,10 +2,6 @@ package xyz.aspectowl.fol.decidability;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.parallel.Execution;
@@ -19,7 +15,12 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.tweetyproject.logics.fol.parser.TPTPParser;
 import org.tweetyproject.logics.fol.syntax.FolFormula;
+import xyz.aspectowl.fol.container.TestData;
 import xyz.aspectowl.tptp.decidability.TriguardedFragmentChecker;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.stream.Stream;
 
 /**
  * @author Ralph Schäfermeier
@@ -27,78 +28,45 @@ import xyz.aspectowl.tptp.decidability.TriguardedFragmentChecker;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
 @ParameterizedClass
-@MethodSource("fileNames")
+@MethodSource("yamlFiles")
 public class TriguardedFragmentCheckerTest {
 
   private final TriguardedFragmentChecker tgfChecker = new TriguardedFragmentChecker();
   private final ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
   
-  @Parameter String filename;
+  @Parameter(0)
+  String filename;
   
-  private static Stream<Arguments> fileNames() throws IOException {
+  @Parameter(1)
+  InputStream in;
+  
+  private static Stream<Arguments> yamlFiles() throws IOException {
     PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-    Resource[] resources = resolver.getResources("classpath*:/fol/*.yaml");
-    return Arrays.stream(resources).map(Resource::getFilename).map(Arguments::of);
+    Stream<Resource> resources = Stream.concat(
+            Stream.of(resolver.getResources("classpath*:/fol/*.yaml")),
+            Stream.of(resolver.getResources("classpath*:/fol/triguarded-syntax/*.yaml"))
+    );
+    return resources.map(TriguardedFragmentCheckerTest::resourceArgument);
   }
   
-  private static class TestData {
-    String title;
-    String comment;
-    boolean inFragment;
-    List<TestDataItem> data;
-    
-    public void setTitle(String title) {
-      this.title = title;
-    }
-    
-    public void setComment(String comment) {
-      this.comment = comment;
-    }
-    
-    public void setInFragment(boolean inFragment) {
-      this.inFragment = inFragment;
-    }
-    
-    public void setData(List<TestDataItem> data) {
-      this.data = data;
-    }
-    
-    @Override
-    public String toString() {
-      return title;
+  private static Arguments resourceArgument(Resource resource) {
+    try {
+      return Arguments.of(resource.getFilename(), resource.getInputStream());
+    } catch (IOException e) {
+      throw new RuntimeException(e);
     }
   }
-
-  private static class TestDataItem {
-    String label;
-    String formula;
-    
-    public void setLabel(String label) {
-      this.label = label;
-    }
-    
-    public void setFormula(String formula) {
-      this.formula = formula;
-    }
-    
-    @Override
-    public String toString() {
-      return label + ": " + formula;
-    }
-  }
-
+  
   @ParameterizedTest
   @MethodSource("formulasAndLabels")
-  void formula(FolFormula formula, String label, boolean inFragment) throws IOException {
-    Assertions.assertTrue(inFragment == tgfChecker.isInFragment(formula), label);
+  void formula(FolFormula formula, String label, boolean inFragment) {
+    Assertions.assertEquals(inFragment, tgfChecker.isInFragment(formula), label);
   }
 
   private Stream<Arguments> formulasAndLabels() throws IOException {
-    String filePath = "/fol/" + filename;
     TestData t =
-        objectMapper.readValue(
-            TriguardedFragmentCheckerTest.class.getResourceAsStream(filePath), TestData.class);
-    return t.data.stream().map(item -> Arguments.of(parseFormula(item.formula), item.label, t.inFragment));
+        objectMapper.readValue(in, TestData.class);
+    return t.formulae().stream().map(item -> Arguments.of(parseFormula(item.formula()), item.label(), t.inFragment()));
   }
 
   private FolFormula parseFormula(String formula) {
