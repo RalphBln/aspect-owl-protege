@@ -2,11 +2,6 @@ package xyz.aspectowl.fol.inference;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import java.io.IOException;
-import java.io.StringReader;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
@@ -19,12 +14,18 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-import org.tweetyproject.logics.fol.parser.TPTPParser;
 import org.tweetyproject.logics.fol.reasoner.EFOLReasoner;
 import org.tweetyproject.logics.fol.syntax.FolBeliefSet;
 import org.tweetyproject.logics.fol.syntax.FolFormula;
 import xyz.aspectowl.fol.container.TestData;
 import xyz.aspectowl.fol.container.TestDataItem;
+import xyz.aspectowl.tptp.tweety.BetterTPTPParser;
+
+import java.io.IOException;
+import java.io.StringReader;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * @author Ralph Schäfermeier
@@ -67,10 +68,10 @@ public class FolInferenceTests {
       StringBuilder buf = new StringBuilder();
       int counter = 0;
       for (var item : t.formulae()) {
-        buf.append("fof(axiom ").append(counter++).append(",axiom,( ").append(item.formula()).append(" )).\n");
+        buf.append("fof(axiom").append(counter++).append(",axiom,( ").append(item.formula()).append(" )).\n");
       }
       
-      return Arguments.of(new TPTPParser().parseBeliefBase(new StringReader(buf.toString())), t.conjectures());
+      return Arguments.of(new BetterTPTPParser().parseBeliefBase(new StringReader(buf.toString())), t.conjectures());
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
@@ -88,7 +89,7 @@ public class FolInferenceTests {
   
   private FolFormula parseConjecture(String formula) {
     try {
-      return new TPTPParser().parseBeliefBase("fof(dummyname,axiom,( " + formula + " )).").stream()
+      return new BetterTPTPParser().parseBeliefBase("fof(dummyname,axiom,( " + formula + " )).").stream()
               .findAny()
               .get();
     } catch (IOException e) {

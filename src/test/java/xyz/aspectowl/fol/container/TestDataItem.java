@@ -7,7 +7,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @author Ralph Schäfermeier
  */
 public record TestDataItem(@JsonProperty("label") String label,
-                           @JsonProperty("formula") String formula) {
+                           @JsonProperty("formula") String formula,
+                           @JsonProperty(value = "tgf-exception", defaultValue = "false") boolean tgfException) {
   
   @JsonCreator
   public TestDataItem {}
