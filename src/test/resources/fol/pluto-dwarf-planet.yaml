@@ -10,15 +10,15 @@ formulae:
       )
   - label: "context binding"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
           ctxT(CT) & ctx1(C1, CT) & ctx2(C2, CT) & ctx3(C3, CT) & ctx4(C4, CT)
         )
       ))
   - label: "Context binding instantiation"
     formula: >-
-      ?[X, Y, CT, C1, C2, C3, C4]: (
-        ctxBnd(X, Y, CT, C1, C2, C3, C4)
+      ?[X, Y, Z, CT, C1, C2, C3, C4]: (
+        ctxBnd(X, Y, Z, CT, C1, C2, C3, C4)
       )
   - label: "Planet and dwarf planet are disjoint in every context"
     formula: >-
@@ -27,15 +27,15 @@ formulae:
       )
   - label: "Pluto is a planet in Ctx1"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
           planet(pluto, C1)
         )
       ))
   - label: "Ctx4 is a nesting of Ctx2 and Ctx3"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
             ctx4(X, C4) => ((ctx2(X, C2)) & (ctx3(C2, C3)))
         )
       ))
@@ -46,25 +46,57 @@ formulae:
       )
   - label: "Pluto is a dwarf planet in the nested Ctx4"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
           dwarfplanet(pluto, C4)
         )
       ))
   - label: "aspect1 - ctx1 connection"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
           aspect1(X, CT) => (hasAspectComponent(C1, X, CT) & ctx1(C1, CT))
         )
       ))
-  - label: "y1930 is a point in time"
-    formula: "![C]: (year(pluto, C))"
+  - label: "aspect2 - ctx2 connection"
+    formula: >-
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
+          aspect2(X, CT) => (hasAspectComponent(C2, X, CT) & ctx2(C2, CT))
+        )
+      ))
+  - label: "aspect3 - ctx3 connection"
+    formula: >-
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
+          aspect3(X, CT) => (hasAspectComponent(C3, X, CT) & ctx3(C3, CT))
+        )
+      ))
+  - label: "year1900 is a point in time"
+    formula: "![C]: (year(year1900,C))"
+  - label: "year1930 is a point in time"
+    formula: "![C]: (year(year1930, C))"
+  - label: "year1980 is a point in time"
+    formula: "![C]: (year(year1980, C))"
+  - label: "year2006 is a point in time"
+    formula: "![C]: (year(year2006, C))"
+  - label: "year2027 is a point in time"
+    formula: "![C]: (year(year2027, C))"
+  - label: "year1900 is before year1930"
+    formula: "![C]: (before(year1900,year1930, C))"
+  - label: "'before' is transitive"
+    tgf-exception: false
+    formula: >-
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
+          (before(X, Y, CT) & before(Y, Z, CT)) => before(X, Z, CT)
+        )
+      ))
 conjectures:
   - label: "Pluto is a planet in 1930"
     formula: >-
-      ![X, Y, CT, C1, C2, C3, C4]: (
-        (ctxBnd(X, Y, CT, C1, C2, C3, C4) => (
+      ![X, Y, Z, CT, C1, C2, C3, C4]: (
+        (ctxBnd(X, Y, Z, CT, C1, C2, C3, C4) => (
           hasAspectComponent(X,year1930, CT) & planet(pluto, X)
         )
       ))
