@@ -14,11 +14,11 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-import org.tweetyproject.logics.fol.reasoner.EFOLReasoner;
 import org.tweetyproject.logics.fol.syntax.FolBeliefSet;
 import org.tweetyproject.logics.fol.syntax.FolFormula;
 import xyz.aspectowl.fol.container.TestData;
 import xyz.aspectowl.fol.container.TestDataItem;
+import xyz.aspectowl.tptp.tweety.BetterEFOLReasoner;
 import xyz.aspectowl.tptp.tweety.BetterTPTPParser;
 
 import java.io.IOException;
@@ -36,7 +36,7 @@ import java.util.stream.Stream;
 @MethodSource("beliefBases")
 public class FolInferenceTests {
   
-  private EFOLReasoner reasoner;
+  private BetterEFOLReasoner reasoner;
   private final ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
   
   @Parameter(0)
@@ -50,7 +50,7 @@ public class FolInferenceTests {
     String eproverHome = System.getenv("EPROVER_HOME");
     if (eproverHome == null)
       throw new RuntimeException("Environment variable EPROVER_HOME must be set to the path of the eProver executable");
-    reasoner = new EFOLReasoner(eproverHome);
+    reasoner = new BetterEFOLReasoner(eproverHome);
   }
   
   Stream<Arguments> beliefBases() throws IOException {
