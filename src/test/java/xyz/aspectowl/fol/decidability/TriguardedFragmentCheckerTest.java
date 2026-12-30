@@ -3,6 +3,7 @@ package xyz.aspectowl.fol.decidability;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -13,10 +14,10 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-import org.tweetyproject.logics.fol.parser.TPTPParser;
 import org.tweetyproject.logics.fol.syntax.FolFormula;
 import xyz.aspectowl.fol.container.TestData;
 import xyz.aspectowl.tptp.decidability.TriguardedFragmentChecker;
+import xyz.aspectowl.tptp.tweety.BetterTPTPParser;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,7 +28,8 @@ import java.util.stream.Stream;
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.SAME_THREAD)
-@ParameterizedClass
+@DisplayName("FOL Formulae are or are not in the tri-guarded fragment")
+@ParameterizedClass(name = "{0}")
 @MethodSource("yamlFiles")
 public class TriguardedFragmentCheckerTest {
 
@@ -57,21 +59,21 @@ public class TriguardedFragmentCheckerTest {
     }
   }
   
-  @ParameterizedTest
+  @ParameterizedTest(name = "Should {2,choice,0#not |1#}be in TGF: {1}: {0}")
   @MethodSource("formulasAndLabels")
-  void formula(FolFormula formula, String label, boolean inFragment) {
-    Assertions.assertEquals(inFragment, tgfChecker.isInFragment(formula), label);
+  void formula(FolFormula formula, String label, int expectedToBeInFragment) {
+    Assertions.assertEquals(expectedToBeInFragment == 1, tgfChecker.isInFragment(formula), label);
   }
 
   private Stream<Arguments> formulasAndLabels() throws IOException {
     TestData t =
         objectMapper.readValue(in, TestData.class);
-    return t.formulae().stream().map(item -> Arguments.of(parseFormula(item.formula()), item.label(), t.inFragment()));
+    return t.formulae().stream().map(item -> Arguments.of(parseFormula(item.formula()), item.label(), t.inFragment() ^ item.tgfException() ? 1 : 0, item.tgfException() ? 1 : 0));
   }
 
   private FolFormula parseFormula(String formula) {
     try {
-      return new TPTPParser().parseBeliefBase("fof(dummyname,axiom,( " + formula + " )).").stream()
+      return new BetterTPTPParser().parseBeliefBase("fof(dummyname,axiom,( " + formula + " )).").stream()
           .findAny()
           .get();
     } catch (IOException e) {
